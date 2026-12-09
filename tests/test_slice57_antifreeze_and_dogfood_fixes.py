@@ -23,9 +23,9 @@ def test_docker_compose_antifreeze_limits() -> None:
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert '"--reserve-vram", "4.0"' in compose
     assert 'cpus: "10"' in compose
-    assert "mem_limit: 24g" in compose
+    assert "mem_limit: 46g" in compose
     assert 'cpus: "4"' in compose
-    assert "mem_limit: 6g" in compose
+    assert "mem_limit: 16g" in compose
 
 
 def test_studio_cli_async_cutout_default_and_flf2v_floor(tmp_path: Path) -> None:
