@@ -30,7 +30,7 @@ services:
       - ./workflows:/workspace/ComfyUI/user/default/workflows
       - ./studio_runtime:/workspace/studio_runtime
       - ./custom_nodes/studio_batch_nodes:/workspace/ComfyUI/custom_nodes/studio_batch_nodes
-    command: ["python3", "main.py", "--listen", "0.0.0.0", "--port", "8188", "--preview-method", "none", "--fast", "fp8_matrix_mult", "cublas_ops", "--disable-fast-disk", "--reserve-vram", "4.0", "--cache-lru", "1"]
+    command: ["python3", "main.py", "--listen", "0.0.0.0", "--port", "8188", "--preview-method", "none", "--fast", "fp8_matrix_mult", "cublas_ops", "--disable-fast-disk", "--disable-dynamic-vram", "--reserve-vram", "4.0", "--cache-lru", "1"]
 
   studio-ui:
     image: game-asset-studio:cu130-s38

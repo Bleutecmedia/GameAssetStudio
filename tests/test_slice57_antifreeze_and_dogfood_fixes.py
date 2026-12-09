@@ -26,6 +26,10 @@ def test_docker_compose_antifreeze_limits() -> None:
     assert "mem_limit: 46g" in compose
     assert 'cpus: "4"' in compose
     assert "mem_limit: 16g" in compose
+    # ComfyUI DynamicVRAM ignores /free, starving BiRefNet's CUDA session (CPU fallback -> UI OOM kill).
+    assert '"--disable-dynamic-vram"' in compose
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert '"--disable-dynamic-vram"' in dockerfile
 
 
 def test_studio_cli_async_cutout_default_and_flf2v_floor(tmp_path: Path) -> None:

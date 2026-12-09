@@ -89,4 +89,4 @@ ENV LD_LIBRARY_PATH=/usr/local/lib/python3.12/site-packages/nvidia/cu13/lib:/usr
 EXPOSE 8188 8190
 
 # Note: Global sage-attention CLI flag is intentionally omitted so Qwen-Image stays on native PyTorch 2.14.1+cu130 bf16 SDPA while Wan 2.2 selectively uses StudioPatchSageAttention.
-CMD ["python3", "main.py", "--listen", "0.0.0.0", "--port", "8188", "--preview-method", "none", "--fast", "fp8_matrix_mult", "cublas_ops", "--disable-fast-disk", "--reserve-vram", "2.5", "--cache-lru", "1"]
+CMD ["python3", "main.py", "--listen", "0.0.0.0", "--port", "8188", "--preview-method", "none", "--fast", "fp8_matrix_mult", "cublas_ops", "--disable-fast-disk", "--disable-dynamic-vram", "--reserve-vram", "2.5", "--cache-lru", "1"]
