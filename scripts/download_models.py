@@ -377,7 +377,22 @@ def _download_local_file(url: str, dest: Path, expected_bytes: int = 0) -> None:
         print(f"[DOWNLOAD] {dest.name}...")
 
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    try:
+        resp = urllib.request.urlopen(req, timeout=120)
+    except urllib.error.HTTPError as err:
+        if existing > 0 and err.code == 416:
+            # Local file already meets/exceeds server size (e.g. tracked workflows/*.json
+            # shipped by git): the server rejects the resume Range, so re-download fresh.
+            print(f"[STALE] {dest.name}: servidor rechazo el rango, re-descargando completo...")
+            dest.unlink(missing_ok=True)
+            headers.pop("Range", None)
+            req = urllib.request.Request(url, headers=headers)
+            resp = urllib.request.urlopen(req, timeout=120)
+            mode = "wb"
+            existing = 0
+        else:
+            raise
+    with resp:
         if existing > 0 and getattr(resp, "status", 200) == 200:
             mode = "wb"
             existing = 0
