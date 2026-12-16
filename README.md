@@ -158,7 +158,7 @@ python scripts/studio.py generate \
   --out ./output/cli_demo \
   --name knight_idle
 
-# Run the unit + HTTP/MCP integration test suite (69 test modules):
+# Run the unit + HTTP/MCP integration test suite (72 test modules):
 pytest -v
 ```
 
@@ -194,3 +194,4 @@ Have a sprite showcase, GPU timing report, or feature request? Join [**GitHub Di
 - **Interactive GPU Conflicts (`409 Conflict`):** Live Workbench AI inpaint/upscale previews return `409` while a batch queue job holds the GPU so cached diffusion weights aren't evicted mid-batch.
 - **`[BiRefNet] CUDAExecutionProvider failed at runtime; falling back to CPUExecutionProvider` followed by a failed job (`exit_code -9`):** Recent ComfyUI builds enable DynamicVRAM by default, which keeps ~20+ GB of VRAM resident and ignores `POST /free` unload requests. BiRefNet then can't allocate GPU memory (`BFCArena ... Failed to allocate memory` in `output/studio_jobs/<job>/worker.log`), falls back to CPU, and the heavier CPU inference OOM-kills the job in the 16 GB `studio-ui` container (`docker inspect -f '{{.State.OOMKilled}}' game-asset-studio-ui` → `true`). The shipped `docker-compose.yml` and `Dockerfile` pass `--disable-dynamic-vram` to ComfyUI; if you run a custom command line, add that flag and recreate the container (`docker compose up -d comfyui`). To verify: with the ComfyUI queue idle, `curl -X POST 127.0.0.1:8188/free -H 'Content-Type: application/json' -d '{"unload_models":true,"free_memory":true}'` should raise `vram_free` in `curl 127.0.0.1:8188/system_stats` to well above 9 GB. Alternative if you prefer to keep DynamicVRAM: replace the flag with `--vram-headroom 10` to keep ~10 GB permanently free for BiRefNet.
 - **Freeing VRAM for Game Testing:** Run `Stop-Studio.cmd` / `./stop-studio.sh` (`docker compose down`), or unload audio models via the Audio Studio toolbar.
+- **Stopping the Studio when it auto-starts at boot:** All three containers use `restart: unless-stopped`, so whenever Docker starts with the machine (Docker daemon / Docker Desktop) the Studio comes back up automatically. Run `./stop-studio.sh` (Linux/macOS) or `Stop-Studio.cmd` (Windows) to run `docker compose down` and remove the containers — they will stay down across reboots until you start them again with `./start-studio.sh` / `Start-Studio.cmd`. To pause without removing containers, use `docker compose stop` (a manually stopped container is not auto-restarted). To keep Docker itself from starting at boot on Linux, run `sudo systemctl disable --now docker` (re-enable with `sudo systemctl enable --now docker`).
